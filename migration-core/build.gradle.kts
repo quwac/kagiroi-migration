@@ -45,6 +45,17 @@ mavenPublishing {
     }
 }
 
+configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
+    val configurationName = name
+    project.dependencies.constraints {
+        listOf("bcprov-jdk18on", "bcpkix-jdk18on", "bcpg-jdk18on", "bcutil-jdk18on").forEach { module ->
+            add(configurationName, "org.bouncycastle:$module:1.85") {
+                because("CVE-2026-8763 and CVE-2026-13506")
+            }
+        }
+    }
+}
+
 kotlin {
     jvm()
     js {
