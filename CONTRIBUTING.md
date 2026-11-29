@@ -138,6 +138,11 @@ Jactionlint and zizmor also require a minimum cooldown of three days.
 The release-age settings for mise and Bun dependency resolution are also three
 days.
 
+The core's `kotlinBouncyCastleConfiguration` constrains Bouncy Castle's provider,
+PKIX, PGP, and utility modules to at least 1.85 for Kotlin's signing helpers.
+Keep Kotlin's default PKIX and PGP dependencies when updating these constraints;
+adding a direct dependency to this configuration suppresses its default dependencies.
+
 ## Release artifacts
 
 Build the standalone CLI for the current host using the pinned Java, Node.js,
