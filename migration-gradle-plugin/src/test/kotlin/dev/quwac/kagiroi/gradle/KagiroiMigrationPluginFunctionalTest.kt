@@ -30,14 +30,18 @@ class KagiroiMigrationPluginFunctionalTest {
                     "import dev.quwac.kagiroi.schema.Table",
                     "import dev.quwac.kagiroi.schema.Table\nimport dev.quwac.kagiroi.schema.comment",
                 )
-                .replace("Table(\"users\")", "Table(\"users\", comment = \"Users\")")
+                .replace("Table(\"users\")", """Table("users", comment = "Users")""")
                 .replace(
                     "string(\"name\").nullable()",
-                    "string(\"name\").nullable().comment(\"Display name\")\n" +
-                        "    init {\n" +
-                        "        unique(name, name = \"users_name_key\", comment = \"Unique name\")\n" +
-                        "        index(\"users_name_idx\", comment = \"Name lookup\") { on(name) }\n" +
-                        "    }",
+                    """string("name").nullable().comment("Display name")
+""" +
+                        """    init {
+""" +
+                        """        unique(name, name = "users_name_key", comment = "Unique name")
+""" +
+                        """        index("users_name_idx", comment = "Name lookup") { on(name) }
+""" +
+                        """    }""",
                 ),
         )
         runner("build").build()
@@ -46,8 +50,8 @@ class KagiroiMigrationPluginFunctionalTest {
         assertEquals(1, files.size)
         val sql = files.single().readText()
         assertContains(sql, "COMMENT ON TABLE \"users\" IS 'Users'")
-        assertContains(sql, "COMMENT ON COLUMN \"users\".\"name\" IS 'Display name'")
-        assertContains(sql, "COMMENT ON CONSTRAINT \"users_name_key\" ON \"users\" IS 'Unique name'")
+        assertContains(sql, """COMMENT ON COLUMN "users"."name" IS 'Display name'""")
+        assertContains(sql, """COMMENT ON CONSTRAINT "users_name_key" ON "users" IS 'Unique name'""")
         assertContains(sql, "COMMENT ON INDEX \"users_name_idx\" IS 'Name lookup'")
         assertTrue(sql.indexOf("CREATE TABLE") < sql.indexOf("COMMENT ON TABLE"))
         runner("kagiroiVerifyMigration").build()
@@ -105,7 +109,9 @@ class KagiroiMigrationPluginFunctionalTest {
         val source = fixture.resolve("app/src/jsMain/kotlin/example/Schema.kt")
         val tableLevel = source.readText().replace(
             "val name = string(\"name\").nullable()",
-            "val id = uuid(\"id\")\n    init { primaryKey(id) }\n    val name = string(\"name\").nullable()",
+            """val id = uuid("id")
+    init { primaryKey(id) }
+    val name = string("name").nullable()""",
         )
         Files.writeString(source, tableLevel)
         runner("build").build()
@@ -115,7 +121,11 @@ class KagiroiMigrationPluginFunctionalTest {
         val inline = tableLevel.replace(
             "import dev.quwac.kagiroi.schema.Table",
             "import dev.quwac.kagiroi.schema.Table\nimport dev.quwac.kagiroi.schema.primaryKey",
-        ).replace("val id = uuid(\"id\")\n    init { primaryKey(id) }", "val id = uuid(\"id\").primaryKey()")
+        ).replace(
+            """val id = uuid("id")
+    init { primaryKey(id) }""",
+            "val id = uuid(\"id\").primaryKey()",
+        )
         for (desired in listOf(inline, tableLevel)) {
             Files.writeString(source, desired)
             val result = runner("build").build()
@@ -138,7 +148,8 @@ class KagiroiMigrationPluginFunctionalTest {
             )
             .replace(
                 "val name = string(\"name\").nullable()",
-                "val name = string(\"name\").nullable()\n    val organization = string(\"organization\").default(\"demo\")",
+                """val name = string("name").nullable()
+    val organization = string("organization").default("demo")""",
             )
         Files.writeString(source, desired)
         val generated = runner("build").build()
@@ -172,7 +183,11 @@ class KagiroiMigrationPluginFunctionalTest {
         val source = fixture.resolve("app/src/jsMain/kotlin/example/Schema.kt")
         Files.writeString(
             source,
-            source.readText().replace("val name =", "val email = string(\"email\").nullable()\n    val name ="),
+            source.readText().replace(
+                "val name =",
+                """val email = string("email").nullable()
+    val name =""",
+            ),
         )
         val changed = runner("kagiroiExportSchema").build()
         assertContains(changed.output, "Reusing configuration cache.")
@@ -224,7 +239,11 @@ class KagiroiMigrationPluginFunctionalTest {
         writeFixture()
         val directory = fixture.resolve("app/src/main/resources/kagiroi/migrations").createDirectories()
         val migration = directory.resolve("20261101090000_initial.sql")
-        val broken = "/*\nkagiroi:\n{broken JSON\n*/\nCREATE TABLE users (name TEXT);"
+        val broken = """/*
+kagiroi:
+{broken JSON
+*/
+CREATE TABLE users (name TEXT);"""
         Files.writeString(migration, broken)
         val failure = runner("kagiroiGenerateMigration").buildAndFail()
         assertContains(failure.output, "Cannot read migration 20261101090000_initial.sql")

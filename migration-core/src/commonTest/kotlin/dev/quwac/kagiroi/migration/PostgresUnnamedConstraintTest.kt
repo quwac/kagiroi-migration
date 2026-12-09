@@ -18,12 +18,12 @@ class PostgresUnnamedConstraintTest {
         val plan = MigrationPlan.Changes(listOf(DropForeignKey(table, key)))
         assertEquals(key, (plan.toDdlStatements().single() as MigrationDdlStatement.DropForeignKey).foreignKey)
         val script = generateMigrationScript(plan, MigrationDialect.PostgreSql)
-        assertTrue(script.body.contains("c.confrelid = '\"tenant\".\"memberships\"'::pg_catalog.regclass"))
+        assertTrue(script.body.contains("""c.confrelid = '"tenant"."memberships"'::pg_catalog.regclass"""))
         assertTrue(script.body.contains("c.confdeltype = 'c'"))
         assertTrue(script.body.contains("c.confupdtype = 'a'"))
         assertTrue(script.body.contains("ARRAY['organization_id', 'user_id']::text[]"))
         assertTrue(script.body.contains("ORDER BY k.position"))
-        assertTrue(script.body.contains("LOCK TABLE \"tenant\".\"child\" IN ACCESS EXCLUSIVE MODE"))
+        assertTrue(script.body.contains("""LOCK TABLE "tenant"."child" IN ACCESS EXCLUSIVE MODE"""))
         assertTrue(script.body.contains("<> 1 THEN"))
         assertFailsWith<IllegalArgumentException> { generateMigrationScript(plan, MigrationDialect.MySql) }
     }
@@ -41,7 +41,7 @@ class PostgresUnnamedConstraintTest {
             MigrationPlan.Changes(listOf(DropPrimaryKey(table, "custom_pk"))),
             MigrationDialect.PostgreSql,
         )
-        assertTrue(named.body.contains("ALTER TABLE \"child\" DROP CONSTRAINT \"custom_pk\";"))
+        assertTrue(named.body.contains("""ALTER TABLE "child" DROP CONSTRAINT "custom_pk";"""))
     }
 
     @Test

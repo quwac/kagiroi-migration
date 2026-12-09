@@ -66,7 +66,10 @@ class NativeExpansionContractTest {
                 run(generateMigrationScript(diffSchema(before, after), dialect).body)
                 run("INSERT INTO events VALUES ('new'); INSERT INTO events () VALUES ();")
                 assertEquals(
-                    "in\nin\nnew\nNULL",
+                    """in
+in
+new
+NULL""",
                     run("SELECT coalesce(kind,'NULL') FROM events ORDER BY kind IS NULL,kind;"),
                 )
                 assertEquals(
@@ -88,7 +91,11 @@ class NativeExpansionContractTest {
         fun sql(source: String) = containerCommentSql(
             container,
             listOf("sqlplus", "-s", "system/Kagiroi_Test_12345@//localhost/FREEPDB1"),
-            "WHENEVER SQLERROR EXIT FAILURE\nSET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON\n$source\nEXIT;\n",
+            """WHENEVER SQLERROR EXIT FAILURE
+SET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON
+$source
+EXIT;
+""",
         )
         sql("CREATE USER \"$namespace\" IDENTIFIED BY Kagiroi_Test_12345 QUOTA UNLIMITED ON USERS;")
         try {
@@ -119,8 +126,8 @@ class NativeExpansionContractTest {
                 ),
             )
             sql(generateMigrationScript(diffSchema(emptyCanonicalSchema(), desired), MigrationDialect.Oracle).body)
-            sql("INSERT INTO \"$namespace\".\"events\" VALUES ('in');")
-            assertEquals("in", sql("SELECT \"state\" FROM \"$namespace\".\"events\";"))
+            sql("""INSERT INTO "$namespace"."events" VALUES ('in');""")
+            assertEquals("in", sql("""SELECT "state" FROM "$namespace"."events";"""))
             val legacy = CanonicalTableReference(namespace, "legacy_events")
             val text = CanonicalColumn("state", CanonicalColumnType("kagiroi.string"), false)
             sql(
@@ -135,7 +142,7 @@ class NativeExpansionContractTest {
                     MigrationDialect.Oracle,
                 ).body,
             )
-            sql("INSERT INTO \"$namespace\".\"legacy_events\" VALUES ('out');")
+            sql("""INSERT INTO "$namespace"."legacy_events" VALUES ('out');""")
             val association = MigrationPlan.Changes(
                 listOf(
                     AlterColumnType(
@@ -147,18 +154,24 @@ class NativeExpansionContractTest {
                 ),
             )
             sql(generateMigrationScript(association, MigrationDialect.Oracle).body)
-            assertEquals("out", sql("SELECT \"state\" FROM \"$namespace\".\"legacy_events\";"))
-            sql("DROP TABLE \"$namespace\".\"legacy_events\" PURGE;")
+            assertEquals("out", sql("""SELECT "state" FROM "$namespace"."legacy_events";"""))
+            sql("""DROP TABLE "$namespace"."legacy_events" PURGE;""")
             sql(
-                "ALTER SESSION SET CURRENT_SCHEMA=\"$namespace\";\nCREATE TABLE kagiroi_migrations(migration_id VARCHAR2(255),step_index NUMBER(10),step_sha256 VARCHAR2(64),status VARCHAR2(16),applied_at TIMESTAMP WITH TIME ZONE);",
+                """ALTER SESSION SET CURRENT_SCHEMA="$namespace";
+CREATE TABLE kagiroi_migrations(migration_id VARCHAR2(255),step_index NUMBER(10),step_sha256 VARCHAR2(64),status VARCHAR2(16),applied_at TIMESTAMP WITH TIME ZONE);""",
             )
             repeat(
                 2,
             ) {
                 sql(
-                    "ALTER SESSION SET CURRENT_SCHEMA=\"$namespace\";\n" + migrationHistoryComments(
+                    """ALTER SESSION SET CURRENT_SCHEMA="$namespace";
+""" + migrationHistoryComments(
                         MigrationDialect.Oracle,
-                    ).joinToString(";\n", postfix = ";"),
+                    ).joinToString(
+                        """;
+""",
+                        postfix = """;""",
+                    ),
                 )
             }
             assertEquals(
@@ -168,7 +181,8 @@ class NativeExpansionContractTest {
                 ),
             )
             sql(
-                "CREATE TABLE \"$namespace\".\"parent\" (\"id\" NUMBER PRIMARY KEY);\nCREATE TABLE \"$namespace\".\"child\" (\"id\" NUMBER PRIMARY KEY, FOREIGN KEY(\"id\") REFERENCES \"$namespace\".\"parent\"(\"id\"));",
+                """CREATE TABLE "$namespace"."parent" ("id" NUMBER PRIMARY KEY);
+CREATE TABLE "$namespace"."child" ("id" NUMBER PRIMARY KEY, FOREIGN KEY("id") REFERENCES "$namespace"."parent"("id"));""",
             )
             val child = CanonicalTableReference(namespace, "child")
             val fk = CanonicalForeignKey(
@@ -203,7 +217,15 @@ class NativeExpansionContractTest {
                 "docker", "exec", "-i", container, "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost",
                 "-U", "sa", "-P", "Kagiroi_Test_12345!", "-b", "-h", "-1", "-W", "-f", "65001",
             ).redirectErrorStream(true).start()
-            process.outputStream.bufferedWriter().use { it.write("SET NOCOUNT ON;\nGO\n$source\nGO\n") }
+            process.outputStream.bufferedWriter().use {
+                it.write(
+                    """SET NOCOUNT ON;
+GO
+$source
+GO
+""",
+                )
+            }
             val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
             return process.waitFor() to output
         }

@@ -98,6 +98,6 @@ private fun oracleAction(action: CanonicalForeignKeyAction?): String = when (act
 private fun sqlServerRelation(table: CanonicalTableReference) = listOfNotNull(table.schemaName, table.name)
     .joinToString(".") { "[${it.replace("]", "]]")}]" }
 private fun oracleRelation(table: CanonicalTableReference) = listOfNotNull(table.schemaName, table.name)
-    .joinToString(".") { "\"${it.replace("\"", "\"\"")}\"" }
+    .joinToString(".") { """"${it.replace("\"", "\"\"")}"""" }
 private fun sqlLiteral(value: String) = "'${value.replace("'", "''")}'"
 private fun unicodeLiteral(value: String) = "N${sqlLiteral(value)}"

@@ -88,5 +88,5 @@ class PostgresUniqueContractTest {
         }
     }
 
-    private fun identifier(value: String): String = "\"${value.replace("\"", "\"\"")}\""
+    private fun identifier(value: String): String = """"${value.replace("\"", "\"\"")}""""
 }

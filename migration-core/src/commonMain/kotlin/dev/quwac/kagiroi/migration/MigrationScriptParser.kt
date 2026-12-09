@@ -74,7 +74,7 @@ fun canonicalizeSql(source: String, dialect: MigrationDialect): String =
             SqlTokenKind.String -> "S:${it.value}"
             SqlTokenKind.Number -> "N:${it.value}"
             SqlTokenKind.Symbol -> "P:${it.value}"
-            SqlTokenKind.Comment -> "C:${it.value.replace("\r\n", "\n").replace('\r', '\n')}"
+            SqlTokenKind.Comment -> """C:${it.value.replace("\r\n", "\n").replace('\r', '\n')}"""
         }
     }
 

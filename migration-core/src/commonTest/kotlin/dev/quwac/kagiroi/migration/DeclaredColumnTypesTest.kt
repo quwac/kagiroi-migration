@@ -24,7 +24,7 @@ class DeclaredColumnTypesTest {
             "TIME(6) WITH TIME ZONE", "TIMESTAMP(6) WITHOUT TIME ZONE", "TIMESTAMP(0) WITH TIME ZONE",
             "NUMERIC(1000,-1000)",
             "NUMERIC(1,1000)", "INTERVAL(6)", "INTERVAL YEAR TO MONTH", "INTERVAL DAY TO SECOND(3)",
-            "\"custom type\"", "\"tenant\".\"a\"\"b;--\"",
+            "\"custom type\"", """"tenant"."a""b;--"""",
         )
         assertDeclarations("postgres", MigrationDialect.PostgreSql, declarations)
         // SERIAL pseudo-types have no array type in PostgreSQL, although the factory can spell one.
@@ -62,7 +62,7 @@ class DeclaredColumnTypesTest {
     fun rendersSqliteAndD1StorageTypesAndEscapedNamedTypes() {
         val declarations = listOf(
             "INTEGER", "REAL", "TEXT", "BLOB", "\"custom text\"", "\"DECIMAL\"(20,5)", "\"x\"(0)",
-            "\"x\"(2147483647,0)", "\"a\"\"b; DROP TABLE x;--\"(12,0)",
+            "\"x\"(2147483647,0)", """"a""b; DROP TABLE x;--"(12,0)""",
         )
         for (dialect in listOf(MigrationDialect.Sqlite, MigrationDialect.D1)) {
             assertDeclarations("sqlite", dialect, declarations)
@@ -125,7 +125,7 @@ class DeclaredColumnTypesTest {
     fun rejectsSqlInjectionUnknownTypesAndInvalidParameters() {
         val cases = mapOf(
             "postgres" to listOf(
-                "JSONB; DROP TABLE x", "JSONB DEFAULT '{}'", "unknown[]", "UUID[];SELECT 1", "\"x\".\"y\".\"z\"",
+                "JSONB; DROP TABLE x", "JSONB DEFAULT '{}'", "unknown[]", "UUID[];SELECT 1", """"x"."y"."z"""",
                 "\"x\"\u0000", "\"unterminated", "CHARACTER(0)", "NUMERIC(1001,0)", "NUMERIC(10,-1001)",
                 "TIME(7) WITH TIME ZONE", "INTERVAL YEAR(3)", "INTERVAL DAY TO MONTH", "BIT(999999999999999)",
                 "SMALLSERIAL[]", "SERIAL[]", "BIGSERIAL[][]",

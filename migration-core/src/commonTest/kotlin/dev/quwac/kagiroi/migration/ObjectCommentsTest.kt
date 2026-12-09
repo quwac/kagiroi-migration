@@ -14,10 +14,10 @@ class ObjectCommentsTest {
         val statements = MigrationSqlGenerator.generate(plan, MigrationDialect.PostgreSql).statements.map { it.sql }
         assertEquals(4, statements.size)
         assertEquals(
-            "COMMENT ON CONSTRAINT \"uq\"\"email\" ON \"app\".\"profiles\" IS 'Owner''s unique'",
+            """COMMENT ON CONSTRAINT "uq""email" ON "app"."profiles" IS 'Owner''s unique'""",
             statements[1],
         )
-        assertEquals("COMMENT ON INDEX \"app\".\"email\"\"lookup\" IS 'Owner''s index'", statements[3])
+        assertEquals("""COMMENT ON INDEX "app"."email""lookup" IS 'Owner''s index'""", statements[3])
         verifyChain(emptyCanonicalSchema(), desired, plan)
     }
 
@@ -48,7 +48,7 @@ class ObjectCommentsTest {
         assertIs<RenameIndex>(plan.operations[0])
         assertEquals(CanonicalIndexReference("app", "renamed"), assertIs<AlterIndexComment>(plan.operations[1]).index)
         val statements = MigrationSqlGenerator.generate(plan, MigrationDialect.PostgreSql).statements.map { it.sql }
-        assertEquals("COMMENT ON INDEX \"app\".\"renamed\" IS 'New index'", statements.last())
+        assertEquals("""COMMENT ON INDEX "app"."renamed" IS 'New index'""", statements.last())
         verifyChain(before, after, plan)
     }
 
@@ -87,8 +87,8 @@ class ObjectCommentsTest {
             plan,
         )
         val legacy = legacyJsonArtifact(artifact.metadata, artifact.body)
-            .replace("\"kind\": \"column\"", "\"type\": \"column\"")
-            .replace("\"kind\": \"expression\"", "\"type\": \"expression\"")
+            .replace(""""kind": "column"""", """"type": "column"""")
+            .replace(""""kind": "expression"""", """"type": "expression"""")
         assertEquals(artifact, parseMigrationArtifact(legacy))
     }
 

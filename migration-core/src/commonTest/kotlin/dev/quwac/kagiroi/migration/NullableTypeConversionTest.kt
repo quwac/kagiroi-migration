@@ -11,7 +11,7 @@ class NullableTypeConversionTest {
         val (before, desired) = nullableEnumConversionFixture()
         val plan = diffSchema(before, desired)
         val script = generateMigrationScript(plan, MigrationDialect.PostgreSql)
-        assertTrue(script.body.contains("USING CAST(\"kind\" AS \"nullable_kind\")"))
+        assertTrue(script.body.contains("""USING CAST("kind" AS "nullable_kind")"""))
         val artifact = createMigrationArtifact(script.body, MigrationDialect.PostgreSql, plan)
         val parsed = parseMigrationArtifact(writeMigrationArtifact(artifact.metadata, artifact.body))
         val deltas = listOf(

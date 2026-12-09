@@ -53,8 +53,13 @@ class LocalDateNativeContractTest {
                 else -> "SELECT COALESCE($day,'missing') FROM $quoted ORDER BY $day IS NULL,$day;"
             }
             val source =
-                creation + "\nINSERT INTO $quoted VALUES ($leapDay);\nINSERT INTO $quoted VALUES (NULL);\n" + select +
-                    "\nDROP TABLE $quoted;\n"
+                creation + """
+INSERT INTO $quoted VALUES ($leapDay);
+INSERT INTO $quoted VALUES (NULL);
+""" + select +
+                    """
+DROP TABLE $quoted;
+"""
             val output = executeDateSql(dialect, container, source)
             assertEquals(
                 listOf("2024-02-29", "missing"),
@@ -94,20 +99,31 @@ private fun executeDateSql(dialect: MigrationDialect, container: String?, source
         }
 
         MigrationDialect.Oracle -> listOf("sqlplus", "-s", "system/Kagiroi_Test_12345@//localhost/FREEPDB1").also {
-            input = "WHENEVER SQLERROR EXIT FAILURE\nSET HEADING OFF FEEDBACK OFF PAGESIZE 0\n$source\nEXIT;\n"
+            input = """WHENEVER SQLERROR EXIT FAILURE
+SET HEADING OFF FEEDBACK OFF PAGESIZE 0
+$source
+EXIT;
+"""
         }
 
         MigrationDialect.SqlServer -> listOf(
             "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-P",
             "Kagiroi_Test_12345!", "-b", "-h", "-1", "-W",
         ).also {
-            input = "SET NOCOUNT ON;\nGO\n$source\nGO\n"
+            input = """SET NOCOUNT ON;
+GO
+$source
+GO
+"""
         }
 
         else -> listOf(
             System.getenv("KAGIROI_TEST_SQLITE_PYTHON") ?: "python3",
             "-c",
-            "import sqlite3,sys; c=sqlite3.connect(':memory:'); source=sys.stdin.read();\nfor s in source.split(';'):\n if s.strip():\n  for r in c.execute(s): print(r[0])",
+            """import sqlite3,sys; c=sqlite3.connect(':memory:'); source=sys.stdin.read();
+for s in source.split(';'):
+ if s.strip():
+  for r in c.execute(s): print(r[0])""",
         )
     }
     val process = ProcessBuilder(

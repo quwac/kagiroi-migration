@@ -15,7 +15,11 @@ class OracleCommentsContractTest {
                 "-s",
                 "system/Kagiroi_Test_12345@//localhost/FREEPDB1",
             ),
-            "WHENEVER SQLERROR EXIT SQL.SQLCODE\nSET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON\n$source\nEXIT;\n",
+            """WHENEVER SQLERROR EXIT SQL.SQLCODE
+SET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON
+$source
+EXIT;
+""",
         )
         val namespace = "comments_${UUID.randomUUID().toString().replace("-", "") }"
         sql("CREATE USER \"$namespace\" IDENTIFIED BY Kagiroi_Test_12345 QUOTA UNLIMITED ON USERS;")
@@ -32,7 +36,10 @@ class OracleCommentsContractTest {
             )
             var previous = schema("Owner's 組織")
             sql(generateMigrationScript(diffSchema(emptyCanonicalSchema(), previous), MigrationDialect.Oracle).body)
-            sql("INSERT INTO \"$namespace\".\"profiles\" (\"code\") VALUES (23);\nCOMMIT;")
+            sql(
+                """INSERT INTO "$namespace"."profiles" ("code") VALUES (23);
+COMMIT;""",
+            )
             for (comment in listOf("Owner's 組織", "Changed's 説明", null)) {
                 val desired = schema(comment)
                 val plan = diffSchema(previous, desired)
@@ -47,7 +54,7 @@ class OracleCommentsContractTest {
                         "SELECT COMMENTS FROM ALL_COL_COMMENTS WHERE OWNER='$namespace' AND TABLE_NAME='profiles' AND COLUMN_NAME='id';",
                     ),
                 )
-                assertEquals("7|23", sql("SELECT \"id\" || '|' || \"code\" FROM \"$namespace\".\"profiles\";"))
+                assertEquals("7|23", sql("""SELECT "id" || '|' || "code" FROM "$namespace"."profiles";"""))
                 previous = desired
             }
             sql(

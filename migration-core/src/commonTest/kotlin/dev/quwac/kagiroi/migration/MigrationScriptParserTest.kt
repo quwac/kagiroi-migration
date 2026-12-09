@@ -45,7 +45,11 @@ class MigrationScriptParserTest {
     @Test
     fun sql_server_go_creates_execution_units() {
         val parsed = MigrationScriptParser.parse(
-            "CREATE TABLE [users] ([id] int);\nGO\nCREATE INDEX [users_id] ON [users]([id]);\nGO\n",
+            """CREATE TABLE [users] ([id] int);
+GO
+CREATE INDEX [users_id] ON [users]([id]);
+GO
+""",
             MigrationDialect.SqlServer,
         )
 
