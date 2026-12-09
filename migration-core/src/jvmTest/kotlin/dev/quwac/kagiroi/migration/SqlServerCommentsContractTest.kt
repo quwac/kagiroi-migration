@@ -14,7 +14,11 @@ class SqlServerCommentsContractTest {
                 "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-P", "Kagiroi_Test_12345!",
                 "-b", "-h", "-1", "-W", "-f", "65001",
             ),
-            "SET NOCOUNT ON;\nGO\n$source\nGO\n",
+            """SET NOCOUNT ON;
+GO
+$source
+GO
+""",
         )
         val namespace = "comments_${UUID.randomUUID().toString().replace("-", "") }"
         sql("CREATE SCHEMA [$namespace];")

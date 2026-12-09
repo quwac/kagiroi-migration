@@ -52,7 +52,7 @@ private fun declaredTypeFamily(id: String): DeclaredTypeFamily? = when (id) {
 }
 
 // A quoted identifier may contain SQL punctuation, but never an unescaped quote or NUL.
-internal const val DECLARED_QUOTED_IDENTIFIER = "\"(?:[^\"\\u0000]|\"\")+\""
+internal const val DECLARED_QUOTED_IDENTIFIER = """"(?:[^"\u0000]|"")+""""
 
 internal fun String.matchesDeclaration(pattern: String): Boolean = Regex("^(?:$pattern)$").matches(this)
 

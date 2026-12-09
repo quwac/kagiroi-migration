@@ -35,8 +35,8 @@ class PostgresUnnamedUniqueTest {
     fun resolvesUnnamedUniqueByRelationAndOrderedColumnsAtExecutionTime() {
         val plan = dropUnique(null)
         val sql = MigrationSqlGenerator.generate(plan, MigrationDialect.PostgreSql).statements.single().sql
-        assertTrue(sql.contains("LOCK TABLE \"app\".\"profiles\" IN ACCESS EXCLUSIVE MODE"))
-        assertTrue(sql.contains("c.conrelid = '\"app\".\"profiles\"'::pg_catalog.regclass"))
+        assertTrue(sql.contains("""LOCK TABLE "app"."profiles" IN ACCESS EXCLUSIVE MODE"""))
+        assertTrue(sql.contains("""c.conrelid = '"app"."profiles"'::pg_catalog.regclass"""))
         assertTrue(sql.contains("c.contype = 'u'"))
         assertTrue(sql.contains("ARRAY['organization_id', 'employee_number']::text[]"))
         assertTrue(sql.contains("coalesce(pg_catalog.cardinality(constraint_names), 0) <> 1"))
@@ -49,7 +49,7 @@ class PostgresUnnamedUniqueTest {
     @Test
     fun keepsExplicitNamesAndOtherDialectsUnchanged() {
         assertEquals(
-            "ALTER TABLE \"app\".\"profiles\" DROP CONSTRAINT \"profile_unique\"",
+            """ALTER TABLE "app"."profiles" DROP CONSTRAINT "profile_unique"""",
             MigrationSqlGenerator.generate(
                 dropUnique("profile_unique"),
                 MigrationDialect.PostgreSql,
@@ -73,7 +73,7 @@ class PostgresUnnamedUniqueTest {
         val sql = MigrationSqlGenerator.generate(plan, MigrationDialect.PostgreSql).statements.single().sql
         assertTrue(sql.startsWith("DO \$kagiroi_unique_\$"))
         assertTrue(sql.contains("'employee''number'"))
-        assertTrue(sql.contains("\"odd'schema\".\"profiles\"\"\$kagiroi_unique\$\""))
+        assertTrue(sql.contains(""""odd'schema"."profiles""${'$'}kagiroi_unique${'$'}""""))
         assertEquals(sql, MigrationSqlGenerator.generate(plan, MigrationDialect.PostgreSql).statements.single().sql)
     }
 

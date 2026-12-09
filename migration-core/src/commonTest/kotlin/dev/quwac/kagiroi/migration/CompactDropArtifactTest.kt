@@ -163,7 +163,7 @@ class CompactDropArtifactTest {
         assertEquals(listOf(other), replayed.schema.indexes)
         val plan = MigrationPlan.Changes(listOf(drop))
         assertTrue(
-            "DROP INDEX \"app\".\"documents_idx\"" in generateMigrationScript(plan, MigrationDialect.PostgreSql).body,
+            """DROP INDEX "app"."documents_idx"""" in generateMigrationScript(plan, MigrationDialect.PostgreSql).body,
         )
         assertTrue("ON `app`.`documents`" in generateMigrationScript(plan, MigrationDialect.MySql).body)
         assertTrue("ON [app].[documents]" in generateMigrationScript(plan, MigrationDialect.SqlServer).body)
@@ -282,8 +282,14 @@ class CompactDropArtifactTest {
         ).jsonObject.getValue("operations").jsonArray.single().jsonObject
     }
 
-    private fun artifactText(operation: JsonObject): String = "/*\nkagiroi:\n" +
-        "{\"formatVersion\":1,\"dialect\":\"postgresql\",\"schemaDelta\":{\"operations\":[$operation]}}\n*/\n\nSELECT 1;\n"
+    private fun artifactText(operation: JsonObject): String = """/*
+kagiroi:
+""" +
+        """{"formatVersion":1,"dialect":"postgresql","schemaDelta":{"operations":[$operation]}}
+*/
+
+SELECT 1;
+"""
 
     private inline fun <reified T> encoded(value: T): JsonElement = migrationArtifactJson.encodeToJsonElement(value)
 }

@@ -14,10 +14,10 @@ class CreationCommentsTest {
             val generation = MigrationSqlGenerator.generate(plan, dialect)
             assertEquals(
                 listOf(
-                    "CREATE TABLE \"app\".\"profiles\"\"archive\" (\"id\" INTEGER NOT NULL, \"name\" TEXT)",
-                    "COMMENT ON TABLE \"app\".\"profiles\"\"archive\" IS 'Customer''s profile'",
-                    "COMMENT ON COLUMN \"app\".\"profiles\"\"archive\".\"id\" IS '組織ID'",
-                    "COMMENT ON COLUMN \"app\".\"profiles\"\"archive\".\"name\" IS 'Employee''s name'",
+                    """CREATE TABLE "app"."profiles""archive" ("id" INTEGER NOT NULL, "name" TEXT)""",
+                    """COMMENT ON TABLE "app"."profiles""archive" IS 'Customer''s profile'""",
+                    """COMMENT ON COLUMN "app"."profiles""archive"."id" IS '組織ID'""",
+                    """COMMENT ON COLUMN "app"."profiles""archive"."name" IS 'Employee''s name'""",
                 ).let { statements ->
                     if (dialect == MigrationDialect.Oracle) {
                         statements.map { it.replace("INTEGER", "NUMBER(10)").replace("TEXT", "VARCHAR2(4000)") }
@@ -61,8 +61,8 @@ class CreationCommentsTest {
         val plan = diffSchema(initial, desired)
         assertEquals(
             listOf(
-                "ALTER TABLE \"profiles\" ADD COLUMN \"nickname\" TEXT",
-                "COMMENT ON COLUMN \"profiles\".\"nickname\" IS 'User''s nickname'",
+                """ALTER TABLE "profiles" ADD COLUMN "nickname" TEXT""",
+                """COMMENT ON COLUMN "profiles"."nickname" IS 'User''s nickname'""",
             ),
             MigrationSqlGenerator.generate(plan, MigrationDialect.PostgreSql).statements.map { it.sql },
         )

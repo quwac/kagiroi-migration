@@ -18,7 +18,14 @@ class MigrationMetadataYamlTest {
         val metadata = MigrationArtifactMetadata(dialect = "postgresql")
         val body = "SELECT 1;\r\n"
         val yaml = writeMigrationArtifact(metadata, body)
-        assertContains(yaml, "kagiroi:\n  formatVersion: 1\n  dialect: postgresql\n  schemaDelta: {}\n*/")
+        assertContains(
+            yaml,
+            """kagiroi:
+  formatVersion: 1
+  dialect: postgresql
+  schemaDelta: {}
+*/""",
+        )
         val legacy = parseMigrationArtifact(legacyJsonArtifact(metadata, body))
         val current = parseMigrationArtifact(yaml)
         assertEquals(legacy, current)
@@ -85,12 +92,24 @@ class MigrationMetadataYamlTest {
             "formatVersion: 1\nunknown: value",
         )) {
             assertFailsWith<IllegalArgumentException> {
-                parseMigrationArtifact("/*\nkagiroi:\n$payload\n*/\n\nSELECT 1;", MigrationDialect.PostgreSql)
+                parseMigrationArtifact(
+                    """/*
+kagiroi:
+$payload
+*/
+
+SELECT 1;""",
+                    MigrationDialect.PostgreSql,
+                )
             }
         }
     }
 }
 
-internal fun legacyJsonArtifact(metadata: MigrationArtifactMetadata, body: String): String =
-    "/*\nkagiroi:\n" + migrationArtifactJson.encodeToString(MigrationArtifactMetadata.serializer(), metadata) +
-        "\n*/\n\n" + body
+internal fun legacyJsonArtifact(metadata: MigrationArtifactMetadata, body: String): String = """/*
+kagiroi:
+""" + migrationArtifactJson.encodeToString(MigrationArtifactMetadata.serializer(), metadata) +
+    """
+*/
+
+""" + body

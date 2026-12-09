@@ -54,7 +54,7 @@ private fun postgresColumnNames(columns: List<String>): String =
     "ARRAY[${columns.joinToString(", ", transform = ::postgresLiteral)}]::text[]"
 
 private fun postgresRelation(table: CanonicalTableReference): String =
-    listOfNotNull(table.schemaName, table.name).joinToString(".") { "\"${it.replace("\"", "\"\"")}\"" }
+    listOfNotNull(table.schemaName, table.name).joinToString(".") { """"${it.replace("\"", "\"\"")}"""" }
 
 private fun postgresLiteral(value: String): String = "'${value.replace("'", "''")}'"
 

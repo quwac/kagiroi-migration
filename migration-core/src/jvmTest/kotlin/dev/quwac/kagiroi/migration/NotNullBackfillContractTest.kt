@@ -115,7 +115,11 @@ class NotNullBackfillContractTest {
                 "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-P",
                 "Kagiroi_Test_12345!", "-b", "-h", "-1", "-W",
             ),
-            "SET NOCOUNT ON;\nGO\n$source\nGO\n",
+            """SET NOCOUNT ON;
+GO
+$source
+GO
+""",
         )
         val namespace = "backfill_${UUID.randomUUID().toString().replace("-", "") }"
         sql("CREATE SCHEMA [$namespace];")
@@ -151,7 +155,11 @@ class NotNullBackfillContractTest {
         fun sql(source: String): String = containerCommentSql(
             container,
             listOf("sqlplus", "-s", "system/Kagiroi_Test_12345@//localhost/FREEPDB1"),
-            "WHENEVER SQLERROR EXIT SQL.SQLCODE\nSET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON\n$source\nEXIT;\n",
+            """WHENEVER SQLERROR EXIT SQL.SQLCODE
+SET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON
+$source
+EXIT;
+""",
         )
         val namespace = "backfill_${UUID.randomUUID().toString().replace("-", "") }"
         sql("CREATE USER \"$namespace\" IDENTIFIED BY Kagiroi_Test_12345 QUOTA UNLIMITED ON USERS;")
@@ -163,9 +171,12 @@ class NotNullBackfillContractTest {
                     MigrationDialect.Oracle,
                 ).body,
             )
-            sql("INSERT INTO \"$namespace\".\"a_children\" VALUES (1);\nCOMMIT;")
+            sql(
+                """INSERT INTO "$namespace"."a_children" VALUES (1);
+COMMIT;""",
+            )
             sql(generateMigrationScript(diffSchema(fixture.previous, fixture.desired), MigrationDialect.Oracle).body)
-            assertEquals("1|7", sql("SELECT \"id\" || '|' || \"parent_id\" FROM \"$namespace\".\"a_children\";"))
+            assertEquals("1|7", sql("""SELECT "id" || '|' || "parent_id" FROM "$namespace"."a_children";"""))
             assertEquals(
                 "N",
                 sql(
@@ -173,9 +184,11 @@ class NotNullBackfillContractTest {
                 ),
             )
             sql(
-                "INSERT INTO \"$namespace\".\"z_parents\" VALUES (9);\nINSERT INTO \"$namespace\".\"a_children\" (\"id\") VALUES (3);\nCOMMIT;",
+                """INSERT INTO "$namespace"."z_parents" VALUES (9);
+INSERT INTO "$namespace"."a_children" ("id") VALUES (3);
+COMMIT;""",
             )
-            assertEquals("9", sql("SELECT \"parent_id\" FROM \"$namespace\".\"a_children\" WHERE \"id\"=3;"))
+            assertEquals("9", sql("""SELECT "parent_id" FROM "$namespace"."a_children" WHERE "id"=3;"""))
         } finally {
             sql("DROP USER \"$namespace\" CASCADE;")
         }

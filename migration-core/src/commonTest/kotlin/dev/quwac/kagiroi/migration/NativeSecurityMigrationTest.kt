@@ -40,7 +40,7 @@ class NativeSecurityMigrationTest {
         assertEquals(1, desired.formatVersion)
         assertEquals(2, desired.schema.securityObjects.size)
         assertEquals(desired, decodeCanonicalSchema(encodeCanonicalSchema(desired)))
-        assertEquals("{\"tables\":[],\"sequences\":[],\"indexes\":[]}", encodePhysicalSchema(CanonicalPhysicalSchema()))
+        assertEquals("""{"tables":[],"sequences":[],"indexes":[]}""", encodePhysicalSchema(CanonicalPhysicalSchema()))
         assertFailsWith<IllegalArgumentException> {
             canonicalizeSchemaProjection(
                 postgresProjection().replace("\"formatVersion\":1", "\"formatVersion\":2"),
@@ -261,7 +261,7 @@ class NativeSecurityMigrationTest {
         val plan = diffSchema(emptyCanonicalSchema(), desired)
         val sql = MigrationSqlGenerator.generate(plan, MigrationDialect.Oracle).statements.last().sql
         assertTrue(sql.startsWith("BEGIN DBMS_RLS.ADD_POLICY("))
-        assertTrue(sql.contains("policy_function => '\"TENANT_SECURITY\".\"TENANT_PREDICATE\"'"))
+        assertTrue(sql.contains("""policy_function => '"TENANT_SECURITY"."TENANT_PREDICATE"'"""))
         assertTrue(sql.contains("update_check => TRUE, enable => TRUE"))
         val script = generateMigrationScript(plan, MigrationDialect.Oracle)
         assertTrue(script.body.contains("END;\n/"))
@@ -308,7 +308,7 @@ class NativeSecurityMigrationTest {
             assertFailsWith<MigrationSqlGenerationException> { MigrationSqlGenerator.generate(plan, it) }
         }
         assertFailsWith<IllegalArgumentException> {
-            canonicalizeSchemaProjection(postgresProjection().replace("\"command\":\"all\"", "\"command\":\"insert\""))
+            canonicalizeSchemaProjection(postgresProjection().replace(""""command":"all"""", """"command":"insert""""))
         }
     }
 

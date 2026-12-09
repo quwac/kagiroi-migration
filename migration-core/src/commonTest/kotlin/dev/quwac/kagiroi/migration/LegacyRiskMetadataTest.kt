@@ -41,7 +41,14 @@ class LegacyRiskMetadataTest {
             migrationArtifactJson.encodeToString(JsonElement.serializer(), legacy),
             writeMigrationMetadataDocument(legacy),
         )) {
-            val parsed = parseMigrationArtifact("/*\nkagiroi:\n$document\n*/\n\n$body")
+            val parsed = parseMigrationArtifact(
+                """/*
+kagiroi:
+$document
+*/
+
+$body""",
+            )
             assertEquals(MigrationArtifact(metadata, body), parsed)
             val rewritten = writeMigrationArtifact(parsed.metadata, parsed.body)
             assertFalse("risk:" in rewritten)

@@ -46,7 +46,7 @@ class SchemaDeltaArtifactTest {
             MigrationPlan.Changes(listOf(CreateTable(table))),
         )
         val legacy = legacyJsonArtifact(artifact.metadata, artifact.body)
-            .replace("\"kind\": \"function\"", "\"type\": \"function\"")
+            .replace(""""kind": "function"""", """"type": "function"""")
         assertEquals(artifact, parseMigrationArtifact(legacy))
         assertEquals(true, MigrationId.isValidFilename("20261113090000.sql"))
         assertEquals(true, MigrationId.isValidFilename("20261113090000_legacy.sql"))
@@ -60,7 +60,15 @@ class SchemaDeltaArtifactTest {
         )
 
         assertEquals(true, script.body.startsWith("BEGIN;\n\n"))
-        assertEquals(true, script.body.endsWith("\n\nCOMMIT;\n"))
+        assertEquals(
+            true,
+            script.body.endsWith(
+                """
+
+COMMIT;
+""",
+            ),
+        )
     }
 
     @Test
@@ -145,7 +153,10 @@ class SchemaDeltaArtifactTest {
         val plan = MigrationPlan.NoChanges
         assertFailsWith<IllegalArgumentException> {
             createMigrationArtifact(
-                "/*\nkagiroi:\n{broken\nBEGIN; SELECT 1; COMMIT;",
+                """/*
+kagiroi:
+{broken
+BEGIN; SELECT 1; COMMIT;""",
                 MigrationDialect.PostgreSql,
                 plan,
             )
