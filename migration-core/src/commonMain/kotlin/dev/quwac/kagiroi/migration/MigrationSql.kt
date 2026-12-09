@@ -1500,7 +1500,7 @@ object MigrationSqlGenerator {
     private fun id(value: String, dialect: MigrationDialect): String = when (dialect) {
         MigrationDialect.MySql, MigrationDialect.MariaDb -> "`${value.replace("`", "``")}`"
         MigrationDialect.SqlServer -> sqlServerIdentifier(value)
-        else -> "\"${value.replace("\"", "\"\"")}\""
+        else -> """"${value.replace("\"", "\"\"")}""""
     }
 
     private fun table(value: CanonicalTableReference, dialect: MigrationDialect): String = qualified(
@@ -1522,7 +1522,7 @@ object MigrationSqlGenerator {
 
     private fun string(value: String, dialect: MigrationDialect): String = when (dialect) {
         MigrationDialect.SqlServer -> "N'${value.replace("'", "''")}'"
-        MigrationDialect.MySql, MigrationDialect.MariaDb -> "'${value.replace("\\", "\\\\").replace("'", "''")}'"
+        MigrationDialect.MySql, MigrationDialect.MariaDb -> """'${value.replace("\\", "\\\\").replace("'", "''")}'"""
         else -> "'${value.replace("'", "''")}'"
     }
 
@@ -1597,7 +1597,12 @@ fun generateMigrationScript(plan: MigrationPlan, dialect: MigrationDialect): Gen
         )
     ) {
         val begin = if (dialect == MigrationDialect.SqlServer) "BEGIN TRANSACTION" else "BEGIN"
-        "$begin;\n\n$sql\n\nCOMMIT;\n"
+        """$begin;
+
+$sql
+
+COMMIT;
+"""
     } else {
         "$sql\n"
     }
@@ -1639,7 +1644,13 @@ private fun postgresEnumCommitBoundaries(operations: List<MigrationOperation>, p
         val pending = mutableListOf<String>()
         fun flush() {
             if (pending.isEmpty()) return
-            append("BEGIN;\n\n").append(pending.joinToString("\n\n")).append("\n\nCOMMIT;\n\n")
+            append("BEGIN;\n\n").append(pending.joinToString("\n\n")).append(
+                """
+
+COMMIT;
+
+""",
+            )
             pending.clear()
         }
         operations.zip(pieces).forEach { (operation, piece) ->

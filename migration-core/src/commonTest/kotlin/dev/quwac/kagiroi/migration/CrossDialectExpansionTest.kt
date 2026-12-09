@@ -239,7 +239,7 @@ class CrossDialectExpansionTest {
         assertTrue(plan.operations.first() is CreateOracleEnumDomain)
         val script = generateMigrationScript(plan, MigrationDialect.Oracle)
         assertTrue(
-            script.body.contains("CREATE DOMAIN \"app\".\"state\" AS ENUM (\"Open\" = 'open', \"Closed\" = 'closed')"),
+            script.body.contains("""CREATE DOMAIN "app"."state" AS ENUM ("Open" = 'open', "Closed" = 'closed')"""),
         )
         val artifact = createMigrationArtifact(script.body, MigrationDialect.Oracle, plan)
         verifyMigrationArtifacts(

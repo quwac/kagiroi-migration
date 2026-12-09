@@ -152,8 +152,14 @@ private fun vpdTarget(identity: CanonicalSecurityIdentity): String = "object_sch
 private fun boolean(value: Boolean): String = if (value) "TRUE" else "FALSE"
 private fun state(value: Boolean): String = if (value) "ON" else "OFF"
 private fun string(value: String?): String = value?.let { "'${it.replace("'", "''")}'" } ?: "NULL"
-private fun id(value: String, dialect: MigrationDialect): String =
-    if (dialect == MigrationDialect.SqlServer) "[${value.replace("]", "]]")}]" else "\"${value.replace("\"", "\"\"")}\""
+private fun id(value: String, dialect: MigrationDialect): String = if (dialect == MigrationDialect.SqlServer) {
+    "[${value.replace(
+        "]",
+        "]]",
+    )}]"
+} else {
+    """"${value.replace("\"", "\"\"")}""""
+}
 private fun qualified(schema: String?, name: String, dialect: MigrationDialect): String =
     listOfNotNull(schema, name).joinToString(".") { id(it, dialect) }
 private fun table(value: CanonicalTableReference, dialect: MigrationDialect): String = qualified(

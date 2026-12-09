@@ -19,9 +19,9 @@ class PostgresJsonbContractTest {
         try {
             sql(generateMigrationScript(create, MigrationDialect.PostgreSql).body)
             sql(
-                "INSERT INTO \"$namespace\".documents VALUES " +
-                    "('{\"time\":\"09:30\"}', '{\"reason\":\"修正\"}', ARRAY['{\"version\":1}']::JSONB[], '$.time'), " +
-                    "(NULL, NULL, NULL, NULL);",
+                """INSERT INTO "$namespace".documents VALUES """ +
+                    """('{"time":"09:30"}', '{"reason":"修正"}', ARRAY['{"version":1}']::JSONB[], '${'$'}.time'), """ +
+                    """(NULL, NULL, NULL, NULL);""",
             )
             val alter = MigrationPlan.Changes(
                 listOf(
