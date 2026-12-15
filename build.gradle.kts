@@ -17,8 +17,8 @@ allprojects {
 
 NpmExtension[rootProject].apply {
     override("diff", "8.0.3")
-    override("glob", "14.0.2")
-    override("minimatch", "11.0.9")
+    override("glob", "14.0.6")
+    override("minimatch", "11.0.10")
     override("serialize-javascript", "7.1.4")
     if (providers.environmentVariable("KAGIROI_DIR").isPresent) {
         lockFileDirectory.set(layout.projectDirectory.dir("kotlin-js-store/kagiroi-source"))
@@ -28,8 +28,8 @@ NpmExtension[rootProject].apply {
 gradle.projectsEvaluated {
     WasmNpmExtension[rootProject].apply {
         override("diff", "8.0.3")
-        override("glob", "14.0.2")
-        override("minimatch", "11.0.9")
+        override("glob", "14.0.6")
+        override("minimatch", "11.0.10")
         override("serialize-javascript", "7.1.4")
         if (providers.environmentVariable("KAGIROI_DIR").isPresent) {
             lockFileDirectory.set(layout.projectDirectory.dir("kotlin-js-store/kagiroi-source/wasm"))
