@@ -15,7 +15,7 @@ permissions:
 
 env:
   KAGIROI_DIR: ${{ github.workspace }}/.dependencies/kagiroi
-  KAGIROI_REF: 7758074544483dd5130dd8537293702f159d36ed
+  KAGIROI_REF: 6a0c349483126424b67a80e82f4d91b6d148d5e5
 
 concurrency:
   group: verify-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -109,26 +109,6 @@ jobs:
     needs: artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
-        env:
-          POSTGRES_USER: migration
-          POSTGRES_PASSWORD: migration # betterleaks:allow -- disposable CI database
-          POSTGRES_DB: migration
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U migration -d migration"
-          --health-interval 10s --health-timeout 5s --health-retries 12
-      mysql:
-        image: mysql:8.4.13@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
-        env:
-          MYSQL_ROOT_PASSWORD: migration # betterleaks:allow -- disposable CI database
-          MYSQL_DATABASE: migration
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -pmigration"
-          --health-interval 10s --health-timeout 5s --health-retries 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,15 +122,13 @@ jobs:
           path: build/distributions
       - name: Test packaged CLI with disposable PostgreSQL and MySQL databases
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
-          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
-          MYSQL_PWD: migration # betterleaks:allow -- disposable CI database
           RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
           KAGIROI_TEST_POSTGRES_URL: postgres://migration:migration@127.0.0.1:5432/packaged # betterleaks:allow -- disposable CI database
           KAGIROI_TEST_MYSQL_URL: mysql://root:migration@127.0.0.1:3306/packaged # betterleaks:allow -- disposable CI database
         run: |
-          docker exec "$POSTGRES_CONTAINER" psql -U migration -d postgres -c 'CREATE DATABASE packaged'
-          docker exec -e MYSQL_PWD "$MYSQL_CONTAINER" mysql -u root -e 'CREATE DATABASE packaged'
+          export COMPOSE_FILE="$PWD/scripts/test-images/compose.yaml"
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build --wait --wait-timeout 180
           cd build/distributions
           sha256sum --check "kagiroi-$RELEASE_VERSION-linux-x64.tar.gz.sha256"
           tar -xzf "kagiroi-$RELEASE_VERSION-linux-x64.tar.gz"
