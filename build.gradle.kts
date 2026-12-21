@@ -20,6 +20,7 @@ NpmExtension[rootProject].apply {
     override("glob", "14.0.6")
     override("minimatch", "11.0.10")
     override("serialize-javascript", "7.1.4")
+    override("tedious", "20.4.4")
     if (providers.environmentVariable("KAGIROI_DIR").isPresent) {
         lockFileDirectory.set(layout.projectDirectory.dir("kotlin-js-store/kagiroi-source"))
     }

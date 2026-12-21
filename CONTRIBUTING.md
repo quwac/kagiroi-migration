@@ -166,6 +166,17 @@ the Windows host with user PATH updates disabled.
 The Linux contract job also runs the packaged CLI against separate disposable
 PostgreSQL and MySQL databases.
 
+The disposable MySQL image in `scripts/test-images` applies signed Oracle Linux
+BaseOS updates to the pinned official image and removes MySQL Shell and gosu.
+The PostgreSQL image uses Alpine server and contrib packages and the initialization
+script from the official PostgreSQL image. Keep their PostgreSQL major versions
+aligned. Bash runs the entrypoint, Oils provides `/bin/sh`, and packaged utilities
+handle file operations and compressed initialization scripts.
+The PostgreSQL contract uses SCRAM password authentication.
+
+When refreshing the images, check publication dates and package signatures for
+both architectures.
+
 `build-cli.mjs` first runs the production Kotlin/JS compile and Gradle-owned npm
 installation. It copies the runtime dependency closure, validates the shipped
 SQLite native addon with the embedded Node.js runtime, and uses Node's single executable application

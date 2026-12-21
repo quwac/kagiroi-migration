@@ -12,7 +12,7 @@ permissions:
 
 env:
   KAGIROI_DIR: ${{ github.workspace }}/.dependencies/kagiroi
-  KAGIROI_REF: 7758074544483dd5130dd8537293702f159d36ed
+  KAGIROI_REF: 6a0c349483126424b67a80e82f4d91b6d148d5e5
 
 jobs:
   cli:
