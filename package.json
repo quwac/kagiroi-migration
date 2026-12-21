@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "knip": "6.56.2",
-    "oxfmt": "0.82.0",
+    "oxfmt": "0.83.0",
     "oxlint": "1.97.0",
     "postject": "1.0.0-alpha.6"
   },
