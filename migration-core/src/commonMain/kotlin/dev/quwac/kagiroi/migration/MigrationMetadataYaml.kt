@@ -2,7 +2,6 @@ package dev.quwac.kagiroi.migration
 
 import com.charleskorn.kaml.SingleLineStringStyle
 import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlNode
 import com.charleskorn.kaml.json.toJsonElement
 import com.charleskorn.kaml.json.toYamlNode
@@ -10,13 +9,11 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonElement
 
 // Schema expression trees can be deeper than ordinary application configuration.
-private val metadataYaml = Yaml(
-    configuration = YamlConfiguration(
-        singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-        maxNestingDepth = 512,
-    ),
-)
-private val quotedMetadataYaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 512))
+private val metadataYaml = Yaml {
+    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+    maxNestingDepth = 512
+}
+private val quotedMetadataYaml = Yaml { maxNestingDepth = 512 }
 
 /** Keeps legacy JSON decoding strict and shares semantic decoding with YAML metadata. */
 @OptIn(ExperimentalSerializationApi::class)
