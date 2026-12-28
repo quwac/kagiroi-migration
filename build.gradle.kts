@@ -7,7 +7,7 @@ plugins {
     kotlin("plugin.serialization") version "2.5.0" apply false
     id("com.vanniktech.maven.publish") version "0.37.0" apply false
     id("com.gradle.plugin-publish") version "2.2.1" apply false
-    id("dev.detekt") version "2.0.0-alpha.7"
+    id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 allprojects {
@@ -39,12 +39,19 @@ gradle.projectsEvaluated {
     }
 }
 
+configurations.matching { it.name == "detekt" || it.name == "detektPlugins" }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("org.lz4:lz4-java")).using(module("at.yawk.lz4:lz4-java:1.16.0"))
+        substitute(module("com.google.guava:guava")).using(module("com.google.guava:guava:33.8.0-jre"))
+    }
+}
+
 dependencies {
-    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7")
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.8")
 }
 
 detekt {
-    toolVersion = "2.0.0-alpha.7"
+    toolVersion = "2.0.0-alpha.8"
     source.setFrom(
         files("build.gradle.kts", "settings.gradle.kts"),
         layout.projectDirectory.dir("integration-tests/native-security-export"),
