@@ -12,7 +12,7 @@ permissions:
 
 env:
   KAGIROI_DIR: ${{ github.workspace }}/.dependencies/kagiroi
-  KAGIROI_REF: 7758074544483dd5130dd8537293702f159d36ed
+  KAGIROI_REF: 6a0c349483126424b67a80e82f4d91b6d148d5e5
 
 jobs:
   cli:
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.1'
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           version: '2026.11.4'
           sha256: ${{ matrix.mise-sha256 }}

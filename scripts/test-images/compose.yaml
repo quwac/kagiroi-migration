@@ -1,0 +1,24 @@
+services:
+  postgres:
+    build: ./postgres
+    environment:
+      POSTGRES_USER: migration
+      POSTGRES_PASSWORD: migration # betterleaks:allow -- disposable CI database
+      POSTGRES_DB: packaged
+    ports: ['127.0.0.1:5432:5432']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'migration', '-d', 'packaged']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  mysql:
+    build: ./mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: migration # betterleaks:allow -- disposable CI database
+      MYSQL_DATABASE: packaged
+    ports: ['127.0.0.1:3306:3306']
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1']
+      interval: 10s
+      timeout: 5s
+      retries: 18
