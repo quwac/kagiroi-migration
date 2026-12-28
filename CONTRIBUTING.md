@@ -166,8 +166,8 @@ the Windows host with user PATH updates disabled.
 The Linux contract job also runs the packaged CLI against separate disposable
 PostgreSQL and MySQL databases.
 
-The disposable MySQL image in `scripts/test-images` applies signed Oracle Linux
-BaseOS updates to the pinned official image and removes MySQL Shell and gosu.
+The disposable MySQL image in `scripts/test-images` removes MySQL Shell and gosu
+from the pinned official image, which includes the signed BaseOS updates.
 The PostgreSQL image uses Alpine server and contrib packages and the initialization
 script from the official PostgreSQL image. Keep their PostgreSQL major versions
 aligned. Bash runs the entrypoint, Oils provides `/bin/sh`, and packaged utilities
