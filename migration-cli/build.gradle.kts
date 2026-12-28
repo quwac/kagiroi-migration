@@ -24,7 +24,7 @@ kotlin {
             implementation(npm("@electric-sql/pglite", "0.5.8"))
             implementation(npm("better-sqlite3", "13.0.3"))
             implementation(npm("mssql", "12.7.1"))
-            implementation(npm("tedious", "20.3.8"))
+            implementation(npm("tedious", "20.4.4"))
             implementation("dev.quwac.kagiroi:kagiroi-d1-driver:$kagiroiVersion")
             implementation("dev.quwac.kagiroi:kagiroi-mysql-node-driver:$kagiroiVersion")
             implementation("dev.quwac.kagiroi:kagiroi-node-oracle-driver:$kagiroiVersion")

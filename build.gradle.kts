@@ -2,9 +2,9 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.npm.WasmNpmExtension
 
 plugins {
-    kotlin("jvm") version "2.4.21" apply false
+    kotlin("jvm") version "2.5.0" apply false
     kotlin("multiplatform") version "2.5.0" apply false
-    kotlin("plugin.serialization") version "2.4.21" apply false
+    kotlin("plugin.serialization") version "2.5.0" apply false
     id("com.vanniktech.maven.publish") version "0.37.0" apply false
     id("com.gradle.plugin-publish") version "2.2.1" apply false
     id("dev.detekt") version "2.0.0-alpha.7"
@@ -20,6 +20,7 @@ NpmExtension[rootProject].apply {
     override("glob", "14.0.6")
     override("minimatch", "11.0.10")
     override("serialize-javascript", "7.1.4")
+    override("tedious", "20.4.4")
     if (providers.environmentVariable("KAGIROI_DIR").isPresent) {
         lockFileDirectory.set(layout.projectDirectory.dir("kotlin-js-store/kagiroi-source"))
     }
