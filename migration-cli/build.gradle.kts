@@ -19,7 +19,7 @@ kotlin {
             // Kagiroi driver artifacts provide Kotlin code. Kotlin/JS needs the same host modules
             // in this executable's npm graph when those artifacts are linked.
             implementation(npm("pg", "8.23.1"))
-            implementation(npm("mysql2", "3.23.1"))
+            implementation(npm("mysql2", "3.27.0"))
             implementation(npm("oracledb", "6.10.0"))
             implementation(npm("@electric-sql/pglite", "0.5.8"))
             implementation(npm("better-sqlite3", "13.0.3"))

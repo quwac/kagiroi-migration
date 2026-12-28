@@ -19,6 +19,7 @@ NpmExtension[rootProject].apply {
     override("diff", "8.0.3")
     override("glob", "14.0.6")
     override("minimatch", "11.0.10")
+    override("mysql2", "3.27.0")
     override("serialize-javascript", "7.1.4")
     override("tedious", "20.4.4")
     if (providers.environmentVariable("KAGIROI_DIR").isPresent) {
