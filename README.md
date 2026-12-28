@@ -189,6 +189,13 @@ Provider settings and commands are in the cheat sheet's
 [connection reference](docs/CHEATSHEET.md#connect-to-a-database) and
 [verify/apply recipe](docs/CHEATSHEET.md#verify-and-apply).
 
+MySQL accounts that use `caching_sha2_password` need full authentication on the first
+connection and after a password change or server restart. A cached login can hide
+a missing connection setting. For full authentication over TCP, the CLI's MySQL
+driver requires TLS or a trusted RSA public key (`serverPublicKey`) by default.
+The key protects only the password exchange. Use [MySQL over TLS](docs/CHEATSHEET.md#connect-to-mysql-over-tls)
+to verify the server certificate and hostname and encrypt the whole session.
+
 ## What gets checked
 
 Canonical Schema documents and generated SQL artifact metadata both use `formatVersion: 1`

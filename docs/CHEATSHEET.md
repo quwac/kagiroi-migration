@@ -119,6 +119,46 @@ Use the same directory as Gradle's `migrationsDirectory`. Gradle reads `build.gr
 
 D1 also requires `--account-id <id>` and `--database-id <id>`.
 
+### Connect to MySQL over TLS
+
+MySQL can require full authentication with `caching_sha2_password` even if a
+cached login worked over plain TCP. The driver disables public key retrieval
+over plain TCP by default. Use TLS to verify the server and encrypt the session.
+
+Export these variables before running the shell script. Keep both connection
+URLs out of logs and shell history.
+
+- Set `MYSQL_URL` to a trusted `mysql://user:password@host:port/database` URL.
+  Percent-encode special characters in the credentials. Use a DNS name that
+  matches the server certificate.
+- Set `MYSQL_CA_FILE` to the path to the trusted CA certificate in PEM format.
+
+The script uses Node.js to encode the CA certificate and enable certificate
+and hostname checks in `DATABASE_URL`. Run it from the directory that contains
+your reviewed `migrations` folder. It previews pending steps, applies them,
+then runs `apply` again. The last command prints nothing if no steps remain.
+
+```sh
+set -e
+DATABASE_URL=$(node <<'JS'
+const {readFileSync} = require('node:fs');
+try {
+  const url = new URL(process.env.MYSQL_URL);
+  const ca = readFileSync(process.env.MYSQL_CA_FILE, 'utf8');
+  url.searchParams.set('ssl', JSON.stringify({ca, rejectUnauthorized: true, verifyIdentity: true}));
+  process.stdout.write(url.href);
+} catch {
+  console.error('Check MYSQL_URL and MYSQL_CA_FILE');
+  process.exit(1);
+}
+JS
+) || exit 1
+export DATABASE_URL
+kagiroi migration apply --provider mysql --dir migrations --dry-run
+kagiroi migration apply --provider mysql --dir migrations
+kagiroi migration apply --provider mysql --dir migrations
+```
+
 ## Generate schema changes
 
 Edit the Kotlin table definitions, then run:

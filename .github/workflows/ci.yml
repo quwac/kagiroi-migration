@@ -129,6 +129,13 @@ jobs:
           export COMPOSE_FILE="$PWD/scripts/test-images/compose.yaml"
           trap 'docker compose down --volumes' EXIT
           docker compose up --build --wait --wait-timeout 180
+          set -o pipefail
+          mysql_key=$(
+            docker compose exec -T mysql cat /var/lib/mysql/public_key.pem |
+              openssl rsa -pubin -pubout |
+              node -e 'process.stdout.write(encodeURIComponent(require("node:fs").readFileSync(0, "utf8")))'
+          )
+          export KAGIROI_TEST_MYSQL_URL="${KAGIROI_TEST_MYSQL_URL}?serverPublicKey=$mysql_key"
           cd build/distributions
           sha256sum --check "kagiroi-$RELEASE_VERSION-linux-x64.tar.gz.sha256"
           tar -xzf "kagiroi-$RELEASE_VERSION-linux-x64.tar.gz"
